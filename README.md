@@ -1,83 +1,66 @@
-# Fraud Detection using Reinforcement Learning (RLFD)
+# RLFD: Reinforcement Learning for Fraud Detection
 
-This project implements a Reinforcement Learning-based approach for detecting anomalies in sequential data, such as financial transactions. It uses a Deep Q-Network (DQN) with an LSTM or Transformer backend to learn a policy for classifying transactions as normal or fraudulent.
-
-The project features two alternative training workflows:
-1.  **Main Training:** A single, global Reinforcement Learning agent is trained on the entire dataset. The best-performing model based on validation metrics is saved.
-2.  **Clustered Training:** This workflow first groups transactions into behavioral clusters and then trains a specialized agent for each cluster.
+This project implements a fraud detection system using a Reinforcement Learning (RL) approach, specifically a Deep Q-Network (DQN) with either an LSTM or Transformer backbone. It's designed to identify fraudulent transactions in a sequential manner.
 
 ## Project Structure
 
-- `config/`: Contains the central `params.yaml` configuration file for managing all hyperparameters.
-- `data/`: Placeholder for the input datasets. See `data/README.md` for details on where to place your data.
-- `models/`: Default directory for saving and loading trained model states (`.pth` files).
-- `rlfd/`: The main Python source code package.
-  - `clustering.py`: Contains functions for DBSCAN clustering and temporal defragmentation of transaction data.
-  - `data_loader.py`: Handles loading and initial cleaning of raw data.
-  - `preprocessing.py`: Contains functions for feature engineering and creating sequential windows.
-  - `models.py`: Defines the neural network architectures (LSTM and Transformer-based DQNs).
-  - `trainer.py`: Implements the core RL training loop and evaluation logic.
-  - `utils.py`: Provides utility functions like saving results and setting random seeds.
-- `scripts/`: Entry point scripts to run the project.
-  - `train.py`: Runs the main RL training phase on the entire dataset.
-  - `train_clustered.py`: Runs the clustering-based training workflow.
-- `requirements.txt`: A list of required Python packages.
+-   `rlfd/`: Contains the core Python modules for data loading, preprocessing, model architecture, and training/evaluation logic.
+    -   `rlfd/data_loader.py`: Handles loading and initial cleaning of the transaction data.
+    -   `rlfd/preprocessing.py`: Manages feature engineering, scaling, and window creation for sequential data.
+    -   `rlfd/models.py`: Defines the DQN agent's neural network architectures (LSTM and Transformer).
+    -   `rlfd/trainer.py`: Implements the DQN training loop, experience replay, and evaluation procedures.
+    -   `rlfd/utils.py`: Utility functions, such as setting random seeds and saving results.
+-   `scripts/`: Contains the main training script.
+    -   `scripts/train.py`: The entry point for training and evaluating the RLFD model.
+-   `config/`: Stores configuration files.
+    -   `config/params.yaml`: Defines hyper-parameters and other settings for data, preprocessing, model, and training.
+-   `data/`: Directory for raw and processed datasets.
+    -   `data/creditcard/`: Contains the `creditcard.csv` dataset used for fraud detection.
+-   `models/`: Directory to save trained model checkpoints.
+-   `results_log.csv`: A CSV file to log experiment results.
 
-## Setup
+## Setup and Installation
 
-1.  **Clone the repository:**
+1.  **Clone the Repository (if not already done in Colab):
     ```bash
     git clone https://github.com/alpapanau/RLFD.git
     cd RLFD
     ```
 
-2.  **Create and activate a virtual environment (recommended):**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
-
-3.  **Install the dependencies:**
+2.  **Install Dependencies:**
+    This project uses standard Python libraries. You can install them using pip:
     ```bash
     pip install -r requirements.txt
     ```
+    (Note: A `requirements.txt` might need to be created if not already present, listing `pandas`, `numpy`, `scikit-learn`, `torch`, `pyyaml`, etc.)
 
-4.  **Create the models directory:**
-    The scripts will save models to a `models/` directory. Create it first:
-    ```bash
-    mkdir models
-    ```
+## Usage
 
-5.  **Place your data:**
-    Place your raw CSV files in a directory (e.g., `data/bonifico/`) and ensure the `data.path` key in `config/params.yaml` points to this directory.
+### Data Preparation
 
-## How to Run the Workflows
+Ensure your `creditcard.csv` data is placed in the `data/creditcard/` directory. The `data/creditcard/` directory should be created first.
 
-This project supports two distinct training methodologies. 
+### Configuration
 
-### Workflow 1: Standard End-to-End Training
+Review and modify `config/params.yaml` to adjust training parameters, model architecture choices (LSTM or Transformer), data paths, and other settings as needed.
 
-This workflow trains a single, global agent on the entire dataset.
+### Training the Model
 
-1.  **Configure:** Open `config/params.yaml` and adjust parameters under the `training`, `model`, and `preprocessing` sections.
-2.  **Run Training:**
-    ```bash
-    python scripts/train.py
-    ```
-    This script trains the agent, saves the best-performing model state to the path specified in `data.model_save_path`, and logs the final and best model results to the results CSV.
+To start the training process, run the `train.py` script:
 
-### Workflow 2: Clustered Training
+```bash
+!python scripts/train.py
+```
 
-This alternative workflow first clusters transactions into behavioral groups and then trains a specialized agent for each cluster. 
+This script will:
+1.  Load data from the configured path.
+2.  Preprocess the data, create transaction windows, and split into train, validation, and test sets.
+3.  Initialize the DQN agent (LSTM or Transformer based on `params.yaml`).
+4.  Train the agent, evaluating its performance on the validation set periodically.
+5.  Save the best performing model (based on validation recall for fraudulent class).
+6.  Evaluate the final and best validation models on the test set.
+7.  Log all results to `results_log.csv`.
 
-1.  **Configure:** Open `config/params.yaml` and adjust the parameters under the `clustering_training` section. You can select which features to use for clustering and tune the DBSCAN algorithm's hyperparameters (`eps`, `min_samples`).
-2.  **Run Clustered Training:**
-    ```bash
-    python scripts/train_clustered.py
-    ```
-    This script will:
-    - Cluster the entire dataset using DBSCAN.
-    - For each cluster, initialize and train a dedicated RL agent on all clients belonging to that cluster.
-    - Evaluate each agent on its cluster's test data.
-    - Aggregate the predictions from all cluster agents and compute global performance scores.
-    - The results are logged to the CSV file with `model_version` tags like `clustered_training_best` and `clustered_training_final` to distinguish them.
+## Results
+
+After training, you can find the model evaluation metrics in `results_log.csv` and the best model checkpoint in `models/best_model.pth`.

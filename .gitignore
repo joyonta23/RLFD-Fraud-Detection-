@@ -1,52 +1,25 @@
-# Ignore .sys.v* folders anywhere recursively
-.sys.v*/
-
-# Ignore any folder starting with .sys.v anywhere in the repo, regardless of what follows
-**/.sys.v*/ 
-
-# Ignore all .sys.v#* files anywhere except .git folder
-**/.sys.v#*
-
-
-# Common OS files
-.DS_Store
-Thumbs.db
-
-# Temporary files
-*.tmp
-*.temp
-*.swp
-*.swo
-*.bak
-*.orig
-
-# Vim swap files
-*.sw?
-
-# macOS files
-.AppleDouble
-.LSOverride
-
-# Visual Studio Code files
-.vscode/
-
-# Python bytecode
+# Python
 __pycache__/
-*.py[cod]
+*.pyc
 
-# Node modules (if applicable)
-node_modules/
+# Jupyter/Colab specific
+.ipynb_checkpoints/
+
+# Data
+data/
+# Keep data/creditcard but ignore its contents if large or sensitive
+!data/creditcard/
+data/creditcard/*
+
+# Models
+models/
 
 # Logs
-*.log
+results_log.csv
 
-# Ignore any hidden system files that start with .sys
-.sys*
+# Environment variables
+.env
 
-# Ignore any other temp or backup folders you know
-data/
-venv/
-.env/
-ENV/
-env/
-.venv/
+# Operating System files
+.DS_Store
+Thumbs.db
